@@ -1,0 +1,34 @@
+<!doctype html>
+<!-- Мини-приложение SaveLST: определяет часовой пояс телефона и отправляет его боту.
+     Разместить на любом HTTPS-хостинге (например GitHub Pages) и вписать адрес в .env:
+     TZ_WEBAPP_URL=https://<ник>.github.io/<репо>/tz.html -->
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SaveLST — часовой пояс</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { margin: 0; min-height: 100vh; display: grid; place-items: center;
+           font: 600 18px/1.4 system-ui, sans-serif; text-align: center;
+           background: var(--tg-theme-bg-color, #0b0b16); color: var(--tg-theme-text-color, #fff); }
+    small { display: block; margin-top: 8px; font-weight: 400; opacity: .6; }
+  </style>
+</head>
+<body>
+  <div id="msg">Определяю часовой пояс…</div>
+  <script>
+    const tg = window.Telegram && window.Telegram.WebApp;
+    const offset = -new Date().getTimezoneOffset();            // минуты к UTC, у Москвы +180
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    document.getElementById("msg").innerHTML =
+      "✅ " + (zone || "Пояс определён") + "<small>Отправляю боту…</small>";
+    if (tg) {
+      tg.ready();
+      setTimeout(() => tg.sendData(JSON.stringify({ offset, zone })), 400);   // окно закроется само
+    } else {
+      document.getElementById("msg").innerHTML = "Открой эту страницу из бота SaveLST в Telegram";
+    }
+  </script>
+</body>
+</html>
