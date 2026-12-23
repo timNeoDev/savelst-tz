@@ -127,6 +127,8 @@ const lab = D.lab || D.y, who = D.u ? "@" + D.u : (D.n || "SaveLST");
 const mine = D.t ? Math.round(D.m * 100 / D.t) : 0;
 const topPct = D.pt ? Math.max(1, 100 - D.pt) : null;
 const pdays = Math.max(D.pd || D.d, 1), dayShare = Math.min(100, Math.round(D.d * 100 / pdays));
+const share = (a, b) => Math.round(sum(hours.slice(a, b)) * 100 / Math.max(1, sum(hours)));
+const parts = [["УТРО", share(5, 11)], ["ДЕНЬ", share(11, 18)], ["ВЕЧЕР", share(18, 24)], ["НОЧЬ", share(0, 5)]];
 const WD = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
 let persona = ["Ночной демон", "общение в основном ночью", "owl"];
 if (night < .15 && morning > .3) persona = ["Ранняя пташка", "утром ты уже в чатах", "bird"];
@@ -135,10 +137,11 @@ if (D.m * 100 > D.t * 55) persona = ["Генератор слов", "ты пиш
 else if (D.m * 100 < D.t * 38) persona = ["Золотое ухо", "тебе пишут больше, чем ты", "ear"];
 
 const top = `<div class="top in"><span class="pill">${who}</span><span class="year">ИТОГИ ${lab}</span></div>`;
+const top2 = `<div class="top in" style="justify-content:flex-end"><span class="year">ИТОГИ ${lab}</span></div>`;
 const run = `SAVELST · ИТОГИ ${lab} · `.repeat(8);
 const band = `<div class="band"><span class="own">@savelstbot</span><div class="mq"><div>${run}${run}</div></div></div>`;
 const bars = (a, b) => { const m = Math.max(a, b, 1); return `<div class="vs"><div class="r"><span>ТЫ</span><u><i style="--w:${Math.max(16, a * 100 / m)}%">${fmt(a)}</i></u></div><div class="r b"><span>ОБЫЧНЫЙ</span><u><i style="--w:${Math.max(16, b * 100 / m)}%">${fmt(b)}</i></u></div></div>`; };
-const sec = (bg, inner) => ({bg, h: `${top}<div class="body">${inner}</div>${band}`});
+const sec = (bg, inner, first) => ({bg, h: `${first ? top : top2}<div class="body">${inner}</div>${band}`});
 const burst = (n, r1, r2, c = "#111") => { let p = ""; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n, r = i % 2 ? r1 : r2; p += (i ? "L" : "M") + (100 + r * Math.cos(a)).toFixed(1) + " " + (100 + r * Math.sin(a)).toFixed(1); } return `<path d="${p}Z" fill="${c}"/>`; };
 
 // календарь активных дней (маска приходит в ссылке)
@@ -151,21 +154,29 @@ const radial = (() => { const mx = Math.max(...hours, 1); let s = ""; hours.forE
 const flame = (() => `<svg viewBox="0 0 200 220" width="100%" style="max-width:260px;margin:6px auto 0"><path d="M104 8 C112 56 172 76 172 140 C172 190 138 212 100 212 C62 212 28 190 28 140 C28 104 50 88 62 56 C74 78 92 70 104 8Z" fill="#FF4B2B" stroke="#111" stroke-width="7" stroke-linejoin="round"/><path d="M100 96 C106 124 138 134 138 166 C138 188 120 200 100 200 C80 200 62 188 62 166 C62 140 84 128 100 96Z" fill="#FFD21F" stroke="#111" stroke-width="6" stroke-linejoin="round"/></svg>`)();
 
 const slides = [
-  sec("var(--red)", `<div class="in" style="margin-top:10px"><div class="kick">${D.n ? D.n + ", " : ""}это твой год</div></div>
-    <div class="in"><div class="hero w" style="font-size:68px;margin-top:10px">ТВОИ<br>ИТОГИ</div></div>
-    <div class="in" style="display:flex;align-items:center;gap:14px;margin-top:10px"><svg viewBox="0 0 200 200" width="130" height="130" style="flex:none;transform:rotate(-8deg)">${burst(12, 70, 96)}<text x="100" y="112" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="36" fill="#C6FF2E">${lab}</text></svg><div class="note" style="margin:0">С ${D.sf} бот хранил то, что обычно пропадает навсегда. Листай →</div></div>
-    <div class="grow in" style="display:flex;justify-content:flex-end;margin-right:-6px">${MASCOT("owl", "#C6FF2E", 190)}</div>`),
-  sec("var(--cream)", `<div class="in"><div class="kick" style="margin-top:6px">Бот сохранил</div><div class="hero" data-fit style="color:var(--blue)">${fmt(D.t)}</div><div class="unit">${plural(D.t, "сообщение", "сообщения", "сообщений")}</div></div>
-    <div class="in note">в среднем ${fmt(D.t / Math.max(D.d, 1))} в день · твоих ${mine}%</div>
-    <div class="in box" style="margin-top:16px">${bars(D.t, D.mt || D.t)}</div>
-    <div class="in grow" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:4px">${D.mt ? `<span class="stk">${D.t >= D.mt ? "×" + (D.t / D.mt).toFixed(1).replace(".", ",") + " ОТ ОБЫЧНОГО" : "ЧУТЬ ТИШЕ ОБЫЧНОГО"}</span>` : "<span></span>"}${MASCOT(persona[2], "#FF8BD0", 130)}</div>`),
+  sec("var(--red)", `<div class="in" style="margin-top:6px"><div class="kick">${D.n ? D.n + ", " : ""}это твой год</div></div>
+    <div class="in"><div class="hero w" style="font-size:82px;margin-top:10px;line-height:.92">ТВОИ<br>ИТОГИ</div></div>
+    <div class="in" style="position:relative;height:350px;margin-top:10px">
+      <svg viewBox="0 0 200 200" width="250" height="250" style="position:absolute;left:-18px;top:8px;transform:rotate(-8deg)">${burst(12, 74, 98)}<text x="100" y="113" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="35" fill="#C6FF2E">${lab}</text></svg>
+      <div style="position:absolute;right:-8px;top:110px">${MASCOT("owl", "#C6FF2E", 235)}</div>
+      <span class="stk" style="position:absolute;left:96px;top:0;background:var(--cream)">${fmt(D.t)} СООБЩЕНИЙ</span>
+      <span class="stk" style="position:absolute;left:210px;top:92px;transform:rotate(4deg);background:var(--yellow)">${D.d} ${days(D.d).toUpperCase()}</span>
+      <span class="stk" style="position:absolute;left:20px;top:290px;transform:rotate(-5deg)">ОГОНЁК ${D.bs}</span></div>
+    <div class="in note grow" style="padding-bottom:4px">Твой год в чатах в цифрах. Листай →</div>`, true),
+  sec("var(--cream)", `<div class="in"><div class="kick" style="margin-top:6px">Твоя переписка</div><div class="hero" data-fit style="color:var(--blue)">${fmt(D.t)}</div><div class="unit">${plural(D.t, "сообщение", "сообщения", "сообщений")}</div></div>
+    <div class="in box" style="margin-top:14px">${bars(D.t, D.mt || D.t)}</div>
+    <div class="in box" style="margin-top:16px;padding:12px 14px"><div class="kick" style="font-size:11px">Кто писал больше</div>
+      <div style="display:flex;height:46px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:8px"><div style="width:${mine}%;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:14px;border-right:3px solid var(--ink)">ТЫ ${mine}%</div><div style="flex:1;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:14px">ОНИ ${100 - mine}%</div></div>
+      <div class="note" style="margin-top:10px">в среднем <b>${fmt(D.t / Math.max(D.d, 1))}</b> сообщений в день</div></div>
+    <div class="in grow" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:4px">${D.mt ? `<span class="stk">${D.t >= D.mt ? "×" + (D.t / D.mt).toFixed(1).replace(".", ",") + " ОТ ОБЫЧНОГО" : "ЧУТЬ ТИШЕ ОБЫЧНОГО"}</span>` : "<span></span>"}${MASCOT(persona[2], "#FF8BD0", 170)}</div>`),
   sec("var(--blue)", `<div class="in"><div class="kick" style="color:var(--cream);margin-top:6px">Ты был на связи</div><div class="hero" data-fit style="color:var(--lime)">${D.d}</div><div class="unit" style="color:var(--cream)">${days(D.d)} из ${pdays}</div></div>
     <div class="in box" style="margin-top:14px;background:var(--cream)">${cal}</div>
     <div class="in" style="margin-top:12px"><span class="stk">РЕКОРД ПОДРЯД: ${D.rl}</span></div>
     <div class="in note grow" style="color:var(--cream);padding-bottom:4px">самый жаркий день — <b>${D.td}</b> (${fmt(D.tc)} сообщений)</div>`),
   sec("var(--pink)", `<div class="in"><div class="kick" style="margin-top:6px">Твой час пик</div></div>
-    <div class="in" style="margin-top:10px">${radial}</div>
-    <div class="in grow" style="display:flex;align-items:center;gap:12px;margin-bottom:8px">${MASCOT(persona[2], "#C6FF2E", 84)}<div><span class="stk" style="transform:rotate(2deg)">${persona[0].toUpperCase()}</span><div class="note">${persona[1]}</div></div></div>`),
+    <div class="in" style="margin-top:6px">${radial}</div>
+    <div class="in" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px">${parts.map(([n, v]) => `<div class="box" style="padding:9px 4px;text-align:center;box-shadow:4px 4px 0 var(--ink)"><div style="font-size:19px;letter-spacing:-1px">${v}%</div><div style="font-size:9px;margin-top:3px">${n}</div></div>`).join("")}</div>
+    <div class="in grow" style="display:flex;align-items:center;gap:12px;margin-bottom:8px">${MASCOT(persona[2], "#C6FF2E", 88)}<div><span class="stk" style="transform:rotate(2deg)">${persona[0].toUpperCase()}</span><div class="note">${persona[1]}</div></div></div>`),
   sec("var(--yellow)", `<div class="in"><div class="kick" style="margin-top:6px">Самый разговорчивый день</div><div class="hero w" data-fit style="font-size:44px;color:var(--cream)">${WD[peakD].toUpperCase()}</div></div>
     <div class="in grow cols" style="margin-bottom:14px">${["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"].map((n, i) => `<div class="${i === peakD ? "t" : ""}"><u style="--h:${Math.max(7, week[i] * 100 / 9)}%;animation-delay:${i * .08 + .2}s"></u>${n}</div>`).join("")}</div>
     <div class="in note">активных чатов: <b>${D.ch}</b></div>`),
@@ -177,10 +188,11 @@ const slides = [
     <div class="in unit" style="text-align:center;margin-top:8px">${days(D.bs)} подряд</div>
     <div class="in note grow" style="text-align:center;padding-bottom:6px">столько вы переписывались без единого пропуска</div>`),
   sec("var(--violet)", `<div class="in"><div class="kick" style="color:var(--cream);margin-top:6px">Твой главный человек</div></div>
-    <div class="in" style="display:flex;align-items:center;gap:16px;margin-top:20px"><div class="pie" style="background:conic-gradient(var(--lime) 0 ${D.pc}%,var(--cream) ${D.pc}% 100%)"></div><div><div class="hero" style="font-size:52px;margin:0">${D.pc}%</div><div class="unit" style="color:var(--cream);font-size:15px">всех сообщений<br>с одним чатом</div></div></div>
-    <div class="in" style="margin-top:22px"><span class="stk">НА СВЯЗИ ${D.pdy} ${days(D.pdy).toUpperCase()}</span></div>
-    ${D.pb ? `<div class="in note" style="color:var(--cream)">У вас обоих SaveLST — попробуй .us в чате</div>` : ""}
-    <div class="grow in" style="display:flex;justify-content:flex-end">${MASCOT("ear", "#FF8BD0", 130)}</div>`),
+    <div class="in" style="display:flex;align-items:center;gap:16px;margin-top:16px"><div class="pie" style="width:190px;height:190px;background:conic-gradient(var(--lime) 0 ${D.pc}%,var(--cream) ${D.pc}% 100%)"></div><div><div class="hero" style="font-size:54px;margin:0">${D.pc}%</div><div class="unit" style="color:var(--cream);font-size:14px;margin-top:6px">всех сообщений<br>с одним чатом</div></div></div>
+    <div class="in box" style="margin-top:22px;background:var(--cream)"><div class="kick" style="font-size:11px">Вы были на связи</div><div style="display:flex;align-items:baseline;gap:10px;margin-top:4px"><div style="font-size:46px;letter-spacing:-2px;color:var(--violet)">${D.pdy}</div><div class="unit" style="font-size:16px">${days(D.pdy)} из ${pdays}</div></div>
+      <div class="seg" style="margin-top:8px">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.round(D.pdy * 10 / pdays) ? "f" : ""}"></i>`).join("")}</div></div>
+    ${D.pb ? `<div class="in note" style="color:var(--cream);margin-top:12px">У вас обоих SaveLST — попробуй <b>.us</b> в чате: отчёт о вашей переписке</div>` : ""}
+    <div class="grow in" style="display:flex;justify-content:flex-end;margin-bottom:6px">${MASCOT("ear", "#FF8BD0", 175)}</div>`),
   sec("var(--mint)", `<div class="in box" style="margin-top:6px;background:var(--cream);text-align:center;padding:14px 14px 12px"><span class="stk" style="font-size:11px">${topPct ? "РЕДКОСТЬ · ТОП " + topPct + "%" : "КАРТА РОЛИ"}</span>
       <div style="margin-top:6px">${MASCOT(persona[2], "#C6FF2E", 156)}</div><div class="hero w" style="font-size:28px;color:var(--blue);margin:2px 0 0;-webkit-text-stroke:2px var(--ink);text-shadow:3px 3px 0 var(--ink)">${persona[0].toUpperCase()}</div><div class="note" style="margin:6px 0 12px">${persona[1]}</div>
       <div class="row"><span>СООБЩЕНИЯ</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.round((D.pt || 60) / 10) ? "f" : ""}"></i>`).join("")}</div><span>${fmt(D.t)}</span></div>
