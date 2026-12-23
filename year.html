@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Итоги · SaveLST</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+/* Единая система: у каждого слайда свой яркий фон (--a→--b) и акцент (--acc), всё остальное общее */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font-family:"Arial Black","Montserrat","Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{position:fixed;inset:0;max-width:520px;margin:0 auto;overflow:hidden}
+.bars{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:16px;right:16px;display:flex;gap:5px;z-index:6}
+.bars i{flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.35);overflow:hidden}
+.bars b{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+.bars i.done b{width:100%}
+.bars i.on b{animation:fill 7s linear forwards}
+@keyframes fill{to{width:100%}}
+
+.slide{position:absolute;inset:0;overflow:hidden;padding:calc(env(safe-area-inset-top,0px) + 36px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);display:flex;flex-direction:column;background:linear-gradient(165deg,var(--a),var(--b));--acc:#e8ff3a;opacity:0;pointer-events:none;transform:scale(1.04);transition:opacity .45s,transform .45s}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+/* фирменный мотив: большие мягкие «пузыри» на фоне + наклейка-эмодзи */
+.slide:before,.slide:after{content:"";position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.13)}
+.slide:before{width:340px;height:340px;right:-120px;top:90px}
+.slide:after{width:220px;height:220px;left:-90px;bottom:120px;background:rgba(0,0,0,.12)}
+.slide>*{position:relative;z-index:1;opacity:0;transform:translateY(24px)}
+.slide.on>*{animation:rise .6s cubic-bezier(.2,.8,.2,1) forwards}
+.slide.on>*:nth-child(2){animation-delay:.06s}.slide.on>*:nth-child(3){animation-delay:.12s}.slide.on>*:nth-child(4){animation-delay:.18s}
+.slide.on>*:nth-child(5){animation-delay:.26s}.slide.on>*:nth-child(6){animation-delay:.34s}.slide.on>*:nth-child(7){animation-delay:.42s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:900;margin-bottom:22px}
+.top span:last-child{background:rgba(0,0,0,.25);border-radius:999px;padding:6px 12px;font-size:12px;letter-spacing:.5px}
+.kick{font-size:20px;font-weight:900;line-height:1.1;letter-spacing:-.3px}
+.hero{font-size:108px;line-height:.95;font-weight:900;letter-spacing:-5px;color:var(--acc);margin:10px 0 4px;text-shadow:0 7px 0 rgba(0,0,0,.2);word-break:break-word}
+.hero.m{font-size:64px;letter-spacing:-3px}
+.unit{font-size:26px;font-weight:900;letter-spacing:-.8px;line-height:1.05}
+.note{font-size:15px;font-weight:700;opacity:.92;line-height:1.35;margin-top:10px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.sticker{position:absolute!important;right:18px;top:84px;font-size:70px;line-height:1;transform:rotate(10deg)!important;filter:drop-shadow(0 6px 0 rgba(0,0,0,.22));z-index:2}
+.slide.on .sticker{animation:pop .7s .25s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes pop{from{opacity:0;transform:scale(.2) rotate(-40deg)}to{opacity:1;transform:rotate(10deg)}}
+
+.panel{background:rgba(255,255,255,.17);border:2px solid rgba(255,255,255,.35);border-radius:28px;padding:16px 18px;margin-top:18px}
+.row{display:flex;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1.5px solid rgba(255,255,255,.22)}
+.row:last-child{border:0}
+.row b{width:42%;font-size:30px;letter-spacing:-1.2px;color:var(--acc)}
+.row span{font-size:15px;font-weight:700;font-family:system-ui,sans-serif;line-height:1.2}
+.bar{display:grid;grid-template-columns:70px 1fr;align-items:center;gap:10px;margin:8px 0;font-size:14px;font-weight:900}
+.bar u{display:block;height:30px;border-radius:15px;background:rgba(0,0,0,.2);text-decoration:none;overflow:hidden}
+.bar u i{display:flex;align-items:center;justify-content:flex-end;height:100%;width:0;border-radius:15px;padding-right:11px;font-style:normal;font-size:14px;background:#fff;color:#111}
+.bar.hi u i{background:var(--acc)}
+.on .bar u i{animation:wd 1.1s cubic-bezier(.2,.9,.3,1) forwards}
+@keyframes wd{to{width:var(--w)}}
+.chart{display:flex;align-items:flex-end;gap:4px;height:150px;margin:6px 0 4px}
+.chart span{flex:1;border-radius:7px 7px 3px 3px;min-height:6px;background:rgba(255,255,255,.55);transform-origin:bottom;transform:scaleY(0)}
+.chart span.top{background:var(--acc)}
+.on .chart span{animation:grow .8s cubic-bezier(.2,.9,.3,1.15) forwards}
+@keyframes grow{to{transform:scaleY(1)}}
+.lab{display:flex;justify-content:space-between;font-size:12px;font-weight:800;opacity:.8}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:7px;margin:6px 0 2px}
+.dots i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.28)}
+.dots i.f{background:var(--acc)}
+.chip{align-self:flex-start;margin-top:14px;background:var(--acc);color:#1a1033;border-radius:999px;padding:8px 16px;font-size:16px;font-weight:900;transform:rotate(-2deg);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+.emo{font-size:30px;line-height:1.45;letter-spacing:1px;word-break:break-all;margin-top:12px}
+.card{margin-top:10px;border-radius:32px;padding:20px 18px 16px;background:rgba(10,0,40,.35);border:2px solid rgba(255,255,255,.5);box-shadow:0 0 0 6px rgba(255,255,255,.12),0 22px 50px rgba(0,0,0,.3);text-align:center}
+.card .rar{display:inline-block;background:var(--acc);color:#1a1033;border-radius:999px;padding:5px 14px;font-size:12px;font-weight:900;letter-spacing:1px}
+.card .av{font-size:84px;line-height:1.15;margin-top:6px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.22))}
+.card h2{font-size:38px;line-height:1;font-weight:900;letter-spacing:-1.5px;color:var(--acc);text-shadow:0 5px 0 rgba(0,0,0,.2)}
+.card .note{margin:6px 0 10px}
+.card .bar{grid-template-columns:92px 1fr 62px;text-align:left;font-size:13px;gap:8px}
+.card .bar span:last-child{text-align:right}
+.btns{display:flex;gap:10px;margin-top:16px}
+button{flex:1;border:0;border-radius:16px;padding:15px 10px;font-size:16px;font-weight:900;font-family:inherit;background:#fff;color:#1a1033;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+button.g{background:rgba(0,0,0,.25);color:#fff;box-shadow:none}
+.tag{margin-top:auto;padding-top:14px;display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900;opacity:.85}
+.tag i{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--acc);margin-right:7px}
+.spark{position:absolute;font-size:22px;pointer-events:none;animation:fall linear forwards;z-index:9}
+@keyframes fall{from{transform:translateY(-40px) rotate(0)}to{transform:translateY(110vh) rotate(380deg);opacity:.3}}
+.lock{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:30px;background:linear-gradient(165deg,#6a11ff,#ff2d95)}
+.lock .e{font-size:96px;filter:drop-shadow(0 8px 0 rgba(0,0,0,.22))}
+.lock h1{font-size:38px;letter-spacing:-1.5px;color:#e8ff3a;margin:14px 0 8px;text-shadow:0 6px 0 rgba(0,0,0,.2)}
+.lock p{font-size:16px;font-weight:700;font-family:system-ui,sans-serif;line-height:1.4;opacity:.95;max-width:300px}
+</style>
+</head>
+<body>
+<div id="app"><div class="bars" id="bars"></div><div id="slides"></div></div>
+<script>
+/* Итоги открываются только из сообщения бота (в ссылке лежат цифры). Страница без данных — «замок», чужих цифр не показывает. */
+(function () {
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#6a11ff"); tg.setBackgroundColor("#000000"); } catch (e) {} }
+const Q = new URLSearchParams(location.search);
+
+const DEMO = {y:2026,lab:"2026",n:"Тим",u:"lastsense777",t:12840,m:5210,d:34,pd:36,td:"14.12",tc:612,h:"3322100012456799987665432".slice(0,24),w:"7899866",ch:23,dl:57,ed:131,ot:9,bs:21,rl:18,sf:"25.11",mt:3100,md:19,pt:92,pc:41,pdy:30,pb:1};
+function load() {
+  const q = Q.get("d");
+  if (!q) return Q.get("demo") ? DEMO : null;
+  try {
+    const s = atob(q.replace(/-/g, "+").replace(/_/g, "/"));
+    return JSON.parse(decodeURIComponent(escape(s)));
+  } catch (e) { return null; }
+}
+const D = load();
+if (!D) {
+  document.getElementById("app").innerHTML = `<div class="lock"><div class="e">🎁</div><h1>Итоги откроются<br>31 декабря</h1><p>Твои цифры придут в сообщении от бота @savelstbot. Открой их оттуда.</p></div>`;
+  return;
+}
+const fmt = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
+const plural = (n, a, b, c) => { n = Math.abs(n) % 100; const k = n % 10; return n > 10 && n < 20 ? c : k > 1 && k < 5 ? b : k === 1 ? a : c; };
+const dg = s => (s || "").split("").map(Number);
+const sum = a => a.reduce((x, y) => x + y, 0);
+const hours = dg(D.h), week = dg(D.w);
+const peakH = hours.indexOf(Math.max(...hours)), peakD = week.indexOf(Math.max(...week));
+const night = sum(hours.slice(0, 5)) / Math.max(1, sum(hours));
+const morning = sum(hours.slice(5, 11)) / Math.max(1, sum(hours));
+const lab = D.lab || D.y, who = D.u ? "@" + D.u : (D.n || "SaveLST");
+const mine = D.t ? Math.round(D.m * 100 / D.t) : 0;
+const topPct = D.pt ? Math.max(1, 100 - D.pt) : null;
+const pdays = Math.max(D.pd || D.d, 1), dayShare = Math.min(100, Math.round(D.d * 100 / pdays));
+const WD = ["Понедельник","Вторник","Среда","Четверг","Пятница","Суббота","Воскресенье"];
+
+let persona = ["Ночной демон", "общение в основном ночью", "🦉"];
+if (night < .15 && morning > .3) persona = ["Ранняя пташка", "утром ты уже в чатах", "🌅"];
+else if (night < .15) persona = ["Дневной режим", "пишешь в нормальное время", "☀️"];
+if (D.m * 100 > D.t * 55) persona = ["Генератор слов", "ты пишешь больше, чем все вокруг", "🎙"];
+else if (D.m * 100 < D.t * 38) persona = ["Золотое ухо", "тебе пишут больше, чем ты", "👂"];
+
+const top = `<div class="top"><span>${who}</span><span>ИТОГИ ${lab}</span></div>`;
+const tag = `<div class="tag"><span><i></i>SaveLST</span><span>t.me/savelstbot</span></div>`;
+const bars = (a, b) => { const m = Math.max(a, b, 1); return `<div class="bar hi"><span>ты</span><u><i style="--w:${Math.max(14, a * 100 / m)}%">${fmt(a)}</i></u></div><div class="bar"><span>обычный</span><u><i style="--w:${Math.max(14, b * 100 / m)}%">${fmt(b)}</i></u></div>`; };
+const dots = (n, total) => Array.from({length: total}, (_, i) => `<i class="${i < n ? "f" : ""}"></i>`).join("");
+const days = n => plural(n, "день", "дня", "дней");
+
+const slides = [
+  {a:"#6a11ff", b:"#ff2d95", h:`${top}<div class="sticker">🎁</div>
+    <div class="kick" style="margin-top:34px">${D.n ? D.n + ", вот" : "Вот"}</div>
+    <div class="hero" style="font-size:92px">ТВОИ<br>ИТОГИ<br>${lab}</div>
+    <div class="note">С ${D.sf} бот хранил то, что обычно пропадает навсегда. Листай →</div>${tag}`},
+  {a:"#0a5cff", b:"#00c8ff", h:`${top}<div class="sticker">💬</div>
+    <div class="kick" style="margin-top:14px">Бот сохранил</div>
+    <div class="hero">${fmt(D.t)}</div><div class="unit">${plural(D.t, "сообщение", "сообщения", "сообщений")}</div>
+    <div class="note">в среднем ${fmt(D.t / Math.max(D.d, 1))} за день · твоих ${mine}%</div>
+    <div class="panel">${bars(D.t, D.mt || D.t)}</div>
+    ${D.mt ? `<div class="chip">${D.t >= D.mt ? "×" + (D.t / D.mt).toFixed(1).replace(".", ",") + " от обычного" : "чуть тише обычного"}</div>` : ""}${tag}`},
+  {a:"#ff6a00", b:"#ff2d55", h:`${top}<div class="sticker">📅</div>
+    <div class="kick" style="margin-top:14px">Ты был на связи</div>
+    <div class="hero">${D.d}</div><div class="unit">${days(D.d)} из ${pdays}</div>
+    <div class="panel"><div class="dots">${dots(Math.round(dayShare / 2), 50)}</div>${bars(D.d, D.md || D.d)}</div>
+    <div class="note">рекорд подряд — <b>${D.rl}</b> ${days(D.rl)} · самый жаркий день <b>${D.td}</b> (${fmt(D.tc)} сообщ.)</div>${tag}`},
+  {a:"#7a2bff", b:"#ff4fb3", h:`${top}<div class="sticker">${persona[2]}</div>
+    <div class="kick" style="margin-top:14px">Твой час пик</div>
+    <div class="hero">${String(peakH).padStart(2, "0")}:00</div>
+    <div class="panel" style="padding-bottom:10px"><div class="chart">${hours.map((v, i) => `<span class="${i === peakH ? "top" : ""}" style="height:${Math.max(6, v * 100 / 9)}%;animation-delay:${i * .03}s"></span>`).join("")}</div>
+    <div class="lab"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
+    <div class="chip">${persona[0]}</div><div class="note">${persona[1]}</div>${tag}`},
+  {a:"#00a86b", b:"#00e0b0", h:`${top}<div class="sticker">🗓️</div>
+    <div class="kick" style="margin-top:14px">Самый разговорчивый день</div>
+    <div class="hero m">${WD[peakD].toUpperCase()}</div>
+    <div class="panel">${["пн","вт","ср","чт","пт","сб","вс"].map((n, i) => `<div class="bar ${i === peakD ? "hi" : ""}"><span>${n}</span><u><i style="--w:${Math.max(8, week[i] * 100 / 9)}%;animation-delay:${i * .07}s"></i></u></div>`).join("")}</div>
+    <div class="note">активных чатов: <b>${D.ch}</b></div>${tag}`},
+  {a:"#ff2d95", b:"#7a1fff", h:`${top}<div class="sticker">🕵️</div>
+    <div class="kick" style="margin-top:14px">Что поймал бот</div>
+    <div class="hero">${fmt(D.dl + D.ed + D.ot)}</div><div class="unit">находок за период</div>
+    <div class="panel"><div class="row"><b>${fmt(D.dl)}</b><span>удалённых сообщений</span></div><div class="row"><b>${fmt(D.ed)}</b><span>правок «было → стало»</span></div><div class="row"><b>${fmt(D.ot)}</b><span>одноразовых фото и кружков</span></div></div>
+    <div class="note">ничего не пропало — всё лежит в твоём архиве</div>${tag}`},
+  {a:"#ff8a00", b:"#ffcf00", h:`${top}<div class="sticker">🔥</div>
+    <div class="kick" style="margin-top:14px">Лучший огонёк</div>
+    <div class="hero" style="--acc:#fff">${D.bs}</div><div class="unit">${days(D.bs)} подряд</div>
+    <div class="emo">${"🔥".repeat(Math.min(D.bs, 24))}</div>
+    <div class="note">столько вы переписывались без единого пропуска</div>${tag}`},
+  {a:"#ff3d77", b:"#ff9a3c", h:`${top}<div class="sticker">💞</div>
+    <div class="kick" style="margin-top:14px">Твой главный человек</div>
+    <div class="hero">${D.pc}%</div><div class="unit">всех сообщений — с одним чатом</div>
+    <div class="panel"><div class="dots">${dots(Math.round(D.pc), 100)}</div></div>
+    <div class="note">на связи вы были <b>${D.pdy}</b> ${days(D.pdy)}${D.pb ? "<br>У вас обоих SaveLST — попробуй .us в чате 💜" : ""}</div>${tag}`},
+  {a:"#2b1bff", b:"#c01bff", h:`${top}
+    <div class="card"><div class="rar">${topPct ? "РЕДКОСТЬ · ТОП " + topPct + "%" : "КАРТА РОЛИ"}</div><div class="av">${persona[2]}</div><h2>${persona[0]}</h2><div class="note">${persona[1]}</div>
+      <div class="bar hi"><span>сообщения</span><u><i style="--w:${Math.max(8, Math.min(100, D.pt || 60))}%"></i></u><span>${fmt(D.t)}</span></div>
+      <div class="bar hi"><span>дни</span><u><i style="--w:${Math.max(8, dayShare)}%"></i></u><span>${D.d}</span></div>
+      <div class="bar hi"><span>огонёк</span><u><i style="--w:${Math.max(8, Math.min(100, D.bs * 100 / 30))}%"></i></u><span>${D.bs}</span></div>
+      <div class="bar hi"><span>улов бота</span><u><i style="--w:${Math.max(8, Math.min(100, (D.dl + D.ed + D.ot) / 3))}%"></i></u><span>${fmt(D.dl + D.ed + D.ot)}</span></div></div>
+    <div class="btns"><button id="share">Отправить другу</button><button class="g" id="close">Закрыть</button></div>${tag}`}
+];
+
+const $s = document.getElementById("slides"), $b = document.getElementById("bars");
+slides.forEach(s => {
+  $s.insertAdjacentHTML("beforeend", `<section class="slide" style="--a:${s.a};--b:${s.b}">${s.h}</section>`);
+  $b.insertAdjacentHTML("beforeend", "<i><b></b></i>");
+});
+let cur = -1, timer = null;
+function confetti() {
+  for (let i = 0; i < 26; i++) {
+    const e = document.createElement("div");
+    e.className = "spark"; e.textContent = ["✨","🎉","💜","⭐","🔥"][i % 5];
+    e.style.left = Math.random() * 100 + "vw";
+    e.style.animationDuration = 2.5 + Math.random() * 2.5 + "s";
+    e.style.animationDelay = Math.random() * 1.2 + "s";
+    document.body.appendChild(e); setTimeout(() => e.remove(), 6500);
+  }
+}
+function go(n) {
+  n = Math.max(0, Math.min(slides.length - 1, n));
+  if (n === cur) return;
+  cur = n;
+  document.querySelectorAll(".slide").forEach((el, i) => el.classList.toggle("on", i === n));
+  document.querySelectorAll(".bars i").forEach((el, i) => { el.className = i < n ? "done" : i === n ? "on" : ""; });
+  if (tg && tg.HapticFeedback) try { tg.HapticFeedback.impactOccurred("light"); } catch (e) {}
+  clearTimeout(timer);
+  if (n === slides.length - 1) { confetti(); return; }
+  timer = setTimeout(() => go(cur + 1), 7000);
+}
+window.go = go;
+document.getElementById("app").addEventListener("click", e => {
+  if (e.target.closest("button")) return;
+  const r = document.getElementById("app").getBoundingClientRect();
+  go(e.clientX - r.left < r.width * 0.33 ? cur - 1 : cur + 1);
+});
+document.addEventListener("click", e => {
+  if (e.target.id === "close") { tg ? tg.close() : history.back(); }
+  if (e.target.id === "share") {
+    const text = `${persona[2]} Моя роль за ${lab} в SaveLST — «${persona[0]}»: ${fmt(D.t)} сообщений, ${D.d} ${days(D.d)} на связи, огонёк ${D.bs}. Какая у тебя?`;
+    const url = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/savelstbot") + "&text=" + encodeURIComponent(text);
+    tg ? tg.openTelegramLink(url) : window.open(url);
+  }
+});
+go(0);
+})();
+</script>
+</body>
+</html>
