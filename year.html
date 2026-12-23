@@ -23,6 +23,7 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--ink);fon
 .slide{position:absolute;inset:0;overflow:hidden;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 34px) 20px 0;display:flex;flex-direction:column;opacity:0;pointer-events:none;clip-path:inset(0 0 0 100%);transition:clip-path .5s cubic-bezier(.7,0,.2,1),opacity 0s .5s}
 .slide.on{opacity:1;pointer-events:auto;clip-path:inset(0 0 0 0);transition:clip-path .5s cubic-bezier(.7,0,.2,1)}
 .slide:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:5;opacity:.16;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.4 -.2'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+.slide:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='230' height='150'><text transform='rotate(-24 115 75)' x='14' y='84' font-family='Arial Black,Arial' font-weight='900' font-size='19' fill='black' fill-opacity='.09'>@savelstbot</text></svg>")}
 .slide>*{position:relative;z-index:2}
 .slide.on .in{animation:up .6s cubic-bezier(.2,.9,.2,1) both}
 .slide.on .in:nth-child(2){animation-delay:.1s}.slide.on .in:nth-child(3){animation-delay:.18s}.slide.on .in:nth-child(4){animation-delay:.26s}.slide.on .in:nth-child(5){animation-delay:.34s}
@@ -38,14 +39,16 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--ink);fon
 .note{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-weight:700;font-size:14.5px;line-height:1.35;margin-top:8px}
 .box{background:#fff;border:3px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:14px 16px}
 .stk{display:inline-block;border:3px solid var(--ink);border-radius:12px;padding:7px 13px;font-size:13px;box-shadow:4px 4px 0 var(--ink);transform:rotate(-3deg);background:var(--lime)}
-.band{position:absolute!important;left:-10px;right:-10px;bottom:0;height:36px;background:var(--ink);color:var(--cream);overflow:hidden;z-index:4;display:flex;align-items:center;font-size:12px;letter-spacing:1px}
-.band div{white-space:nowrap;animation:run 14s linear infinite}
+.band{position:absolute!important;left:0;right:0;bottom:0;height:38px;background:var(--ink);color:var(--cream);overflow:hidden;z-index:4;display:flex;align-items:center;font-size:12px;letter-spacing:1px}
+.band .own{flex:none;position:relative;z-index:2;height:100%;display:flex;align-items:center;padding:0 14px;background:var(--lime);color:var(--ink);border-right:3px solid var(--ink);font-size:13px;letter-spacing:0}
+.band .mq{flex:1;overflow:hidden}
+.band .mq div{white-space:nowrap;animation:run 14s linear infinite}
 @keyframes run{to{transform:translateX(-50%)}}
 .body{flex:1;display:flex;flex-direction:column;min-height:0;padding-bottom:50px}
 .grow{margin-top:auto}
 svg{display:block}
 
-.vs .r{display:grid;grid-template-columns:62px 1fr;gap:8px;align-items:center;margin:7px 0;font-size:11px}
+.vs .r{display:grid;grid-template-columns:84px 1fr;gap:8px;align-items:center;margin:7px 0;font-size:11px}
 .vs u{display:block;height:34px;border:3px solid var(--ink);border-radius:10px;background:var(--cream);text-decoration:none;overflow:hidden}
 .vs u i{display:flex;align-items:center;justify-content:flex-end;height:100%;width:0;padding-right:8px;font-style:normal;font-size:13px;background:var(--blue);color:var(--cream);border-right:3px solid var(--ink)}
 .vs .r.b u i{background:repeating-linear-gradient(135deg,var(--yellow) 0 8px,#fff 8px 16px);color:var(--ink)}
@@ -133,7 +136,7 @@ else if (D.m * 100 < D.t * 38) persona = ["Золотое ухо", "тебе п�
 
 const top = `<div class="top in"><span class="pill">${who}</span><span class="year">ИТОГИ ${lab}</span></div>`;
 const run = `SAVELST · ИТОГИ ${lab} · `.repeat(8);
-const band = `<div class="band"><div>${run}${run}</div></div>`;
+const band = `<div class="band"><span class="own">@savelstbot</span><div class="mq"><div>${run}${run}</div></div></div>`;
 const bars = (a, b) => { const m = Math.max(a, b, 1); return `<div class="vs"><div class="r"><span>ТЫ</span><u><i style="--w:${Math.max(16, a * 100 / m)}%">${fmt(a)}</i></u></div><div class="r b"><span>ОБЫЧНЫЙ</span><u><i style="--w:${Math.max(16, b * 100 / m)}%">${fmt(b)}</i></u></div></div>`; };
 const sec = (bg, inner) => ({bg, h: `${top}<div class="body">${inner}</div>${band}`});
 const burst = (n, r1, r2, c = "#111") => { let p = ""; for (let i = 0; i < n * 2; i++) { const a = Math.PI * i / n, r = i % 2 ? r1 : r2; p += (i ? "L" : "M") + (100 + r * Math.cos(a)).toFixed(1) + " " + (100 + r * Math.sin(a)).toFixed(1); } return `<path d="${p}Z" fill="${c}"/>`; };
@@ -155,7 +158,7 @@ const slides = [
   sec("var(--cream)", `<div class="in"><div class="kick" style="margin-top:6px">Бот сохранил</div><div class="hero" data-fit style="color:var(--blue)">${fmt(D.t)}</div><div class="unit">${plural(D.t, "сообщение", "сообщения", "сообщений")}</div></div>
     <div class="in note">в среднем ${fmt(D.t / Math.max(D.d, 1))} в день · твоих ${mine}%</div>
     <div class="in box" style="margin-top:16px">${bars(D.t, D.mt || D.t)}</div>
-    ${D.mt ? `<div class="in grow" style="padding:0 0 6px"><span class="stk">${D.t >= D.mt ? "×" + (D.t / D.mt).toFixed(1).replace(".", ",") + " ОТ ОБЫЧНОГО" : "ЧУТЬ ТИШЕ ОБЫЧНОГО"}</span></div>` : ""}`),
+    <div class="in grow" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:4px">${D.mt ? `<span class="stk">${D.t >= D.mt ? "×" + (D.t / D.mt).toFixed(1).replace(".", ",") + " ОТ ОБЫЧНОГО" : "ЧУТЬ ТИШЕ ОБЫЧНОГО"}</span>` : "<span></span>"}${MASCOT(persona[2], "#FF8BD0", 130)}</div>`),
   sec("var(--blue)", `<div class="in"><div class="kick" style="color:var(--cream);margin-top:6px">Ты был на связи</div><div class="hero" data-fit style="color:var(--lime)">${D.d}</div><div class="unit" style="color:var(--cream)">${days(D.d)} из ${pdays}</div></div>
     <div class="in box" style="margin-top:14px;background:var(--cream)">${cal}</div>
     <div class="in" style="margin-top:12px"><span class="stk">РЕКОРД ПОДРЯД: ${D.rl}</span></div>
@@ -184,7 +187,8 @@ const slides = [
       <div class="row"><span>ДНИ</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.round(dayShare / 10) ? "f" : ""}"></i>`).join("")}</div><span>${D.d}</span></div>
       <div class="row"><span>ОГОНЁК</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.min(10, Math.round(D.bs / 3)) ? "f" : ""}"></i>`).join("")}</div><span>${D.bs}</span></div>
       <div class="row"><span>УЛОВ</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.min(10, Math.round((D.dl + D.ed + D.ot) / 30)) ? "f" : ""}"></i>`).join("")}</div><span>${fmt(D.dl + D.ed + D.ot)}</span></div></div>
-    <div class="in btns"><button id="share">ОТПРАВИТЬ ДРУГУ</button><button class="k" id="close">ЗАКРЫТЬ</button></div>`)
+    <div class="in btns"><button id="share">ОТПРАВИТЬ ДРУГУ</button><button class="k" id="close">ЗАКРЫТЬ</button></div>
+    <div class="in note" style="text-align:center;margin-top:12px">Выкладывай в историю — на каждом экране стоит знак @savelstbot, так друзья найдут бота</div>`)
 ];
 
 const $s = document.getElementById("slides"), $b = document.getElementById("bars");
