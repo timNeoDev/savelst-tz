@@ -93,7 +93,7 @@ button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#FF4B2B"); tg.setBackgroundColor("#111111"); } catch (e) {} }
 const Q = new URLSearchParams(location.search);
-const DEMO = {y:2026,lab:"2026",n:"Тим",u:"lastsense777",t:12840,m:5210,d:34,pd:36,td:"14.12",tc:612,h:"3322100012456799987665432".slice(0,24),w:"7899866",ch:23,dl:57,ed:131,ot:9,bs:21,rl:18,sf:"25.11",mt:3100,md:19,pt:92,pc:41,pdy:30,pb:1,dm:"fffffdfff"};
+const DEMO = {y:2026,lab:"2026",n:"Тим",u:"lastsense777",t:12840,m:5210,d:34,pd:36,td:"14.12",tc:612,h:"3322100012456799987665432".slice(0,24),w:"7899866",ch:23,dl:57,ed:131,ot:9,bs:21,rl:18,sf:"25.11",mt:3100,md:19,pt:92,pc:41,pdy:30,pb:1,dm:"fffffdfff",rh:96,rt:"14.12 в 21:00",ln:"04:12",gp:5,rc:"demo1234"};
 function load() {
   const q = Q.get("d");
   if (!q) return Q.get("demo") ? DEMO : null;
@@ -153,7 +153,8 @@ const cal = `<div class="cal" style="grid-template-columns:repeat(${cols},1fr)">
 const radial = (() => { const mx = Math.max(...hours, 1); let s = ""; hours.forEach((v, h) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2, r0 = 50, r1 = r0 + 18 + v / mx * 82; s += `<line x1="${150 + r0 * Math.cos(a)}" y1="${150 + r0 * Math.sin(a)}" x2="${150 + r1 * Math.cos(a)}" y2="${150 + r1 * Math.sin(a)}" stroke="${h === peakH ? "#111" : "#FFF3DC"}" stroke-width="9" stroke-linecap="round"/>`; }); return `<svg viewBox="-16 -12 332 324" width="100%" style="max-width:400px;margin:0 auto">${s}<text x="150" y="162" text-anchor="middle" font-family="Unbounded" font-weight="900" font-size="30" fill="#111">${String(peakH).padStart(2, "0")}:00</text><g font-family="Unbounded" font-weight="900" font-size="11" fill="#111"><text x="150" y="14" text-anchor="middle">00</text><text x="290" y="154">06</text><text x="150" y="294" text-anchor="middle">12</text><text x="2" y="154">18</text></g></svg>`; })();
 const flame = (() => `<svg viewBox="0 0 200 220" width="100%" style="max-width:260px;margin:6px auto 0"><path d="M104 8 C112 56 172 76 172 140 C172 190 138 212 100 212 C62 212 28 190 28 140 C28 104 50 88 62 56 C74 78 92 70 104 8Z" fill="#FF4B2B" stroke="#111" stroke-width="7" stroke-linejoin="round"/><path d="M100 96 C106 124 138 134 138 166 C138 188 120 200 100 200 C80 200 62 188 62 166 C62 140 84 128 100 96Z" fill="#FFD21F" stroke="#111" stroke-width="6" stroke-linejoin="round"/></svg>`)();
 
-const slides = [
+const S = {};
+S.cover = [
   sec("var(--red)", `<div class="in" style="margin-top:6px"><div class="kick">${D.n ? D.n + ", " : ""}это твой год</div></div>
     <div class="in"><div class="hero w" style="font-size:82px;margin-top:10px;line-height:.92">ТВОИ<br>ИТОГИ</div></div>
     <div class="in" style="position:relative;height:350px;margin-top:10px">
@@ -163,36 +164,52 @@ const slides = [
       <span class="stk" style="position:absolute;left:210px;top:92px;transform:rotate(4deg);background:var(--yellow)">${D.d} ${days(D.d).toUpperCase()}</span>
       <span class="stk" style="position:absolute;left:20px;top:290px;transform:rotate(-5deg)">ОГОНЁК ${D.bs}</span></div>
     <div class="in note grow" style="padding-bottom:4px">Твой год в чатах в цифрах. Листай →</div>`, true),
+];
+S.msgs = [
   sec("var(--cream)", `<div class="in"><div class="kick" style="margin-top:6px">Твоя переписка</div><div class="hero" data-fit style="color:var(--blue)">${fmt(D.t)}</div><div class="unit">${plural(D.t, "сообщение", "сообщения", "сообщений")}</div></div>
     <div class="in box" style="margin-top:14px">${bars(D.t, D.mt || D.t)}</div>
     <div class="in box" style="margin-top:16px;padding:12px 14px"><div class="kick" style="font-size:11px">Кто писал больше</div>
       <div style="display:flex;height:46px;border:3px solid var(--ink);border-radius:12px;overflow:hidden;margin-top:8px"><div style="width:${mine}%;background:var(--lime);display:flex;align-items:center;justify-content:center;font-size:14px;border-right:3px solid var(--ink)">ТЫ ${mine}%</div><div style="flex:1;background:var(--pink);display:flex;align-items:center;justify-content:center;font-size:14px">ОНИ ${100 - mine}%</div></div>
       <div class="note" style="margin-top:10px">в среднем <b>${fmt(D.t / Math.max(D.d, 1))}</b> сообщений в день</div></div>
     <div class="in grow" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:4px">${D.mt ? `<span class="stk">${D.t >= D.mt ? "×" + (D.t / D.mt).toFixed(1).replace(".", ",") + " ОТ ОБЫЧНОГО" : "ЧУТЬ ТИШЕ ОБЫЧНОГО"}</span>` : "<span></span>"}${MASCOT(persona[2], "#FF8BD0", 170)}</div>`),
+];
+S.days = [
   sec("var(--blue)", `<div class="in"><div class="kick" style="color:var(--cream);margin-top:6px">Ты был на связи</div><div class="hero" data-fit style="color:var(--lime)">${D.d}</div><div class="unit" style="color:var(--cream)">${days(D.d)} из ${pdays}</div></div>
     <div class="in box" style="margin-top:14px;background:var(--cream)">${cal}</div>
     <div class="in" style="margin-top:12px"><span class="stk">РЕКОРД ПОДРЯД: ${D.rl}</span></div>
     <div class="in note grow" style="color:var(--cream);padding-bottom:4px">самый жаркий день — <b>${D.td}</b> (${fmt(D.tc)} сообщений)</div>`),
+];
+S.hour = [
   sec("var(--pink)", `<div class="in"><div class="kick" style="margin-top:6px">Твой час пик</div></div>
     <div class="in" style="margin-top:6px">${radial}</div>
     <div class="in" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:4px">${parts.map(([n, v]) => `<div class="box" style="padding:9px 4px;text-align:center;box-shadow:4px 4px 0 var(--ink)"><div style="font-size:19px;letter-spacing:-1px">${v}%</div><div style="font-size:9px;margin-top:3px">${n}</div></div>`).join("")}</div>
     <div class="in grow" style="display:flex;align-items:center;gap:12px;margin-bottom:8px">${MASCOT(persona[2], "#C6FF2E", 88)}<div><span class="stk" style="transform:rotate(2deg)">${persona[0].toUpperCase()}</span><div class="note">${persona[1]}</div></div></div>`),
+];
+S.week = [
   sec("var(--yellow)", `<div class="in"><div class="kick" style="margin-top:6px">Самый разговорчивый день</div><div class="hero w" data-fit style="font-size:44px;color:var(--cream)">${WD[peakD].toUpperCase()}</div></div>
     <div class="in grow cols" style="margin-bottom:14px">${["ПН","ВТ","СР","ЧТ","ПТ","СБ","ВС"].map((n, i) => `<div class="${i === peakD ? "t" : ""}"><u style="--h:${Math.max(7, week[i] * 100 / 9)}%;animation-delay:${i * .08 + .2}s"></u>${n}</div>`).join("")}</div>
     <div class="in note">активных чатов: <b>${D.ch}</b></div>`),
+];
+S.caught = [
   sec("var(--ink)", `<div class="in tape" style="margin-top:8px"></div>
     <div class="in" style="color:var(--cream);margin-top:18px"><div class="kick">Что поймал бот</div><div class="hero" data-fit style="color:var(--lime);-webkit-text-stroke:0;text-shadow:5px 5px 0 var(--red)">${fmt(D.dl + D.ed + D.ot)}</div><div class="unit">находок за период</div></div>
     <div class="in"><div class="cnt"><b>${fmt(D.dl)}</b><span>удалённых сообщений</span></div><div class="cnt"><b>${fmt(D.ed)}</b><span>правок «было → стало»</span></div><div class="cnt"><b>${fmt(D.ot)}</b><span>одноразовых фото и кружков</span></div></div>`),
+];
+S.fire = [
   sec("var(--orange)", `<div class="in"><div class="kick" style="margin-top:6px">Лучший огонёк</div></div>
     <div class="in" style="position:relative">${flame}<div style="position:absolute;left:0;right:0;top:112px;text-align:center;font-size:62px;letter-spacing:-3px;color:var(--ink)">${D.bs}</div></div>
     <div class="in unit" style="text-align:center;margin-top:8px">${days(D.bs)} подряд</div>
     <div class="in note grow" style="text-align:center;padding-bottom:6px">столько вы переписывались без единого пропуска</div>`),
+];
+S.main = [
   sec("var(--violet)", `<div class="in"><div class="kick" style="color:var(--cream);margin-top:6px">Твой главный человек</div></div>
     <div class="in" style="display:flex;align-items:center;gap:16px;margin-top:16px"><div class="pie" style="width:190px;height:190px;background:conic-gradient(var(--lime) 0 ${D.pc}%,var(--cream) ${D.pc}% 100%)"></div><div><div class="hero" style="font-size:54px;margin:0">${D.pc}%</div><div class="unit" style="color:var(--cream);font-size:14px;margin-top:6px">всех сообщений<br>с одним чатом</div></div></div>
     <div class="in box" style="margin-top:22px;background:var(--cream)"><div class="kick" style="font-size:11px">Вы были на связи</div><div style="display:flex;align-items:baseline;gap:10px;margin-top:4px"><div style="font-size:46px;letter-spacing:-2px;color:var(--violet)">${D.pdy}</div><div class="unit" style="font-size:16px">${days(D.pdy)} из ${pdays}</div></div>
       <div class="seg" style="margin-top:8px">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.round(D.pdy * 10 / pdays) ? "f" : ""}"></i>`).join("")}</div></div>
     ${D.pb ? `<div class="in note" style="color:var(--cream);margin-top:12px">У вас обоих SaveLST — попробуй <b>.us</b> в чате: отчёт о вашей переписке</div>` : ""}
     <div class="grow in" style="display:flex;justify-content:flex-end;margin-bottom:6px">${MASCOT("ear", "#FF8BD0", 175)}</div>`),
+];
+S.card = [
   sec("var(--mint)", `<div class="in box" style="margin-top:6px;background:var(--cream);text-align:center;padding:14px 14px 12px"><span class="stk" style="font-size:11px">${topPct ? "РЕДКОСТЬ · ТОП " + topPct + "%" : "КАРТА РОЛИ"}</span>
       <div style="margin-top:6px">${MASCOT(persona[2], "#C6FF2E", 156)}</div><div class="hero w" style="font-size:28px;color:var(--blue);margin:2px 0 0;-webkit-text-stroke:2px var(--ink);text-shadow:3px 3px 0 var(--ink)">${persona[0].toUpperCase()}</div><div class="note" style="margin:6px 0 12px">${persona[1]}</div>
       <div class="row"><span>СООБЩЕНИЯ</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.round((D.pt || 60) / 10) ? "f" : ""}"></i>`).join("")}</div><span>${fmt(D.t)}</span></div>
@@ -200,8 +217,39 @@ const slides = [
       <div class="row"><span>ОГОНЁК</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.min(10, Math.round(D.bs / 3)) ? "f" : ""}"></i>`).join("")}</div><span>${D.bs}</span></div>
       <div class="row"><span>УЛОВ</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.min(10, Math.round((D.dl + D.ed + D.ot) / 30)) ? "f" : ""}"></i>`).join("")}</div><span>${fmt(D.dl + D.ed + D.ot)}</span></div></div>
     <div class="in btns"><button id="share">ОТПРАВИТЬ ДРУГУ</button><button class="k" id="close">ЗАКРЫТЬ</button></div>
+    ${D.rc ? `<div class="in btns" style="margin-top:2px"><button id="invite" style="background:var(--yellow)">ПОЗВАТЬ ДРУГА В БОТА</button></div>` : ""}
     <div class="in note" style="text-align:center;margin-top:12px">Выкладывай в историю — на каждом экране стоит знак @savelstbot, так друзья найдут бота</div>`)
 ];
+
+// --- новые слайды ---
+const isYear = String(lab) === String(D.y);
+const REC_NAME = D.rt || "";
+S.vs = D.pt != null ? [sec("var(--lime)", `<div class="in"><div class="kick" style="margin-top:6px">Ты среди всех</div><div class="hero" data-fit style="color:var(--red)">ТОП ${topPct}%</div><div class="unit">по сообщениям среди людей в боте</div></div>
+    <div class="in box" style="margin-top:14px">${bars(D.t, D.mt || D.t)}<div class="note" style="margin-top:6px">сообщения за период: ты и обычный человек</div></div>
+    <div class="in box" style="margin-top:16px;padding:12px 14px"><div class="kick" style="font-size:11px">Дней на связи</div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:6px"><div style="font-size:42px;letter-spacing:-2px;color:var(--blue)">${D.d}</div><div class="note" style="margin:0">у обычного человека — <b>${D.md || "?"}</b></div></div></div>
+    <div class="in grow" style="display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:4px"><span class="stk">БОЛЬШЕ, ЧЕМ У ${D.pt}% ЛЮДЕЙ</span>${MASCOT("sun", "#FF8BD0", 150)}</div>`)] : [];
+
+S.rec = D.rh ? [sec("var(--yellow)", `<div class="in"><div class="kick" style="margin-top:6px">Твои рекорды</div></div>
+    <div class="in box" style="margin-top:10px;background:var(--cream)"><div class="kick" style="font-size:11px">Самый бурный час</div><div style="font-size:50px;letter-spacing:-2px;color:var(--red);margin-top:4px">${fmt(D.rh)}</div><div class="note" style="margin-top:2px">сообщений за один час — ${REC_NAME}</div></div>
+    <div class="in box" style="margin-top:16px;background:var(--cream)"><div class="kick" style="font-size:11px">Самый жаркий день</div><div style="font-size:50px;letter-spacing:-2px;color:var(--blue);margin-top:4px">${fmt(D.tc)}</div><div class="note" style="margin-top:2px">сообщений — ${D.td}</div></div>
+    <div class="in" style="display:flex;gap:10px;margin-top:16px">${D.ln ? `<div class="box" style="flex:1;padding:10px;text-align:center"><div class="kick" style="font-size:10px">Самое позднее</div><div style="font-size:30px;letter-spacing:-1px;margin-top:4px">${D.ln}</div></div>` : ""}${D.gp ? `<div class="box" style="flex:1;padding:10px;text-align:center"><div class="kick" style="font-size:10px">Самая долгая тишина</div><div style="font-size:30px;letter-spacing:-1px;margin-top:4px">${D.gp} ${days(D.gp)}</div></div>` : ""}</div>
+    <div class="in grow" style="display:flex;justify-content:flex-end;margin-bottom:4px">${MASCOT("bird", "#C6FF2E", 130)}</div>`)] : [];
+
+S.pair = D.pc ? [sec("var(--pink)", `<div class="in"><div class="kick" style="margin-top:6px">Пара года</div><div class="hero w" data-fit style="font-size:54px;color:var(--cream)">${D.pb ? "ВЫ ВДВОЁМ" : "ТВОЙ ЧЕЛОВЕК"}</div></div>
+    <div class="in" style="position:relative;height:210px;margin-top:8px"><div style="position:absolute;left:0;top:10px">${MASCOT("ear", "#C6FF2E", 170)}</div><div style="position:absolute;right:0;top:34px">${MASCOT("mic", "#FFD21F", 170)}</div><svg viewBox="0 0 100 100" width="84" height="84" style="position:absolute;left:calc(50% - 42px);top:60px;transform:rotate(-8deg)"><path d="M50 88 C10 56 6 26 28 18 C40 14 48 22 50 30 C52 22 60 14 72 18 C94 26 90 56 50 88Z" fill="#FF4B2B" stroke="#111" stroke-width="6" stroke-linejoin="round"/></svg></div>
+    <div class="in box" style="margin-top:10px;background:var(--cream)"><div style="display:flex;gap:14px;align-items:baseline"><div style="font-size:46px;letter-spacing:-2px;color:var(--violet)">${D.pc}%</div><div class="note" style="margin:0">всех твоих сообщений — с одним чатом</div></div><div style="display:flex;gap:14px;align-items:baseline;margin-top:6px"><div style="font-size:46px;letter-spacing:-2px;color:var(--red)">${D.pdy}</div><div class="note" style="margin:0">${days(D.pdy)} вы переписывались</div></div></div>
+    <div class="in note grow" style="padding-bottom:4px">${D.pb ? "У вас обоих SaveLST. Напиши в чате <b>.us</b> — бот покажет отчёт о вашей переписке." : "Позови этого человека в SaveLST — и у вас появится общий отчёт <b>.us</b>."}</div>
+    ${D.pb || !D.rc ? "" : `<div class="in btns" style="margin-top:0;margin-bottom:6px"><button id="invite">ПОЗВАТЬ В БОТА</button></div>`}`)] : [];
+
+const fc = D.pd >= 14 && isYear ? Math.round(D.t / D.pd * 365) : 0;
+S.next = fc ? [sec("var(--blue)", `<div class="in"><div class="kick" style="color:var(--cream);margin-top:6px">Прогноз на ${D.y + 1}</div><div class="hero" data-fit style="color:var(--lime)">${fmt(fc)}</div><div class="unit" style="color:var(--cream)">${plural(fc, "сообщение", "сообщения", "сообщений")} за год</div></div>
+    <div class="in box" style="margin-top:16px;background:var(--cream)"><div class="kick" style="font-size:11px">Если писать как сейчас</div><div class="note" style="margin-top:6px">это <b>${fmt(Math.round(fc / 365))}</b> в день, как и сейчас</div></div>
+    <div class="in" style="margin-top:14px"><span class="stk" style="background:var(--yellow)">ПРОГНОЗ — ПО ТВОЕМУ ТЕМПУ</span></div>
+    <div class="in grow" style="display:flex;justify-content:flex-end;align-items:flex-end;margin-bottom:6px">${MASCOT("sun", "#C6FF2E", 170)}</div>`)] : [];
+
+const slides = [...S.cover, ...S.msgs, ...S.vs, ...S.days, ...S.hour, ...S.rec, ...S.week, ...S.caught, ...S.fire, ...S.main, ...S.pair, ...S.next, ...S.card];
+
 
 const $s = document.getElementById("slides"), $b = document.getElementById("bars");
 slides.forEach(s => { $s.insertAdjacentHTML("beforeend", `<section class="slide" style="--bg:${s.bg}">${s.h}</section>`); $b.insertAdjacentHTML("beforeend", "<i><b></b></i>"); });
@@ -233,6 +281,11 @@ document.getElementById("app").addEventListener("click", e => {
 });
 document.addEventListener("click", e => {
   if (e.target.id === "close") { tg ? tg.close() : history.back(); }
+  if (e.target.id === "invite") {
+    const link = "https://t.me/savelstbot?start=ref_" + D.rc;
+    const url = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent("Лови SaveLST — бот ловит удалённые сообщения и считает итоги года. По моей ссылке +3 дня к пробному.");
+    tg ? tg.openTelegramLink(url) : window.open(url);
+  }
   if (e.target.id === "share") {
     const text = `Моя роль за ${lab} в SaveLST — «${persona[0]}»: ${fmt(D.t)} сообщений, ${D.d} ${days(D.d)} на связи, огонёк ${D.bs}. Какая у тебя?`;
     const url = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/savelstbot") + "&text=" + encodeURIComponent(text);
