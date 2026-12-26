@@ -233,8 +233,7 @@ S.card = [
       <div class="row"><span>ОГОНЁК</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.min(10, Math.round(D.bs / 3)) ? "f" : ""}"></i>`).join("")}</div><span>${D.bs}</span></div>
       <div class="row"><span>УЛОВ</span><div class="seg">${Array.from({length: 10}, (_, i) => `<i class="${i < Math.min(10, Math.round((D.dl + D.ed + D.ot) / 30)) ? "f" : ""}"></i>`).join("")}</div><span>${fmt(D.dl + D.ed + D.ot)}</span></div></div>
     <div class="in btns"><button id="share">ОТПРАВИТЬ ДРУГУ</button><button class="k" id="close">ЗАКРЫТЬ</button></div>
-    ${D.rc ? `<div class="in btns" style="margin-top:2px"><button id="invite" style="background:var(--yellow)">ПОЗВАТЬ ДРУГА В БОТА</button></div>` : ""}
-    <div class="in note" style="text-align:center;margin-top:12px">Выкладывай в историю — на каждом экране стоит знак @savelstbot, так друзья найдут бота</div>`)
+    <div class="in note" style="text-align:center;margin-top:12px">Отправь другу — по твоей ссылке он получит +3 дня. Или выложи экран в историю: на нём есть @savelstbot</div>`)
 ];
 
 // --- новые слайды ---
@@ -304,7 +303,8 @@ document.addEventListener("click", e => {
   }
   if (e.target.id === "share") {
     const text = `Моя роль за ${lab} в SaveLST — «${persona[0]}»: ${fmt(D.t)} сообщений, ${D.d} ${days(D.d)} на связи, огонёк ${D.bs}. Какая у тебя?`;
-    const url = "https://t.me/share/url?url=" + encodeURIComponent("https://t.me/savelstbot") + "&text=" + encodeURIComponent(text);
+    const link = D.rc ? "https://t.me/savelstbot?start=ref_" + D.rc : "https://t.me/savelstbot";   // по твоей ссылке другу +3 дня
+    const url = "https://t.me/share/url?url=" + encodeURIComponent(link) + "&text=" + encodeURIComponent(text);
     tg ? tg.openTelegramLink(url) : window.open(url);
   }
 });
