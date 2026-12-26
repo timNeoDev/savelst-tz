@@ -94,10 +94,26 @@ const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#FF4B2B"); tg.setBackgroundColor("#111111"); } catch (e) {} }
 const Q = new URLSearchParams(location.search);
 const DEMO = {y:2026,lab:"2026",n:"Тим",u:"lastsense777",t:12840,m:5210,d:34,pd:36,td:"14.12",tc:612,h:"3322100012456799987665432".slice(0,24),w:"7899866",ch:23,dl:57,ed:131,ot:9,bs:21,rl:18,sf:"25.11",mt:3100,md:19,pt:92,pc:41,pdy:30,pb:1,dm:"fffffdfff",rh:96,rt:"14.12 в 21:00",ln:"04:12",gp:5,rc:"demo1234"};
+// Данные приходят из ссылки, а ссылку может подсунуть кто угодно: всё приводим к безопасному виду до разметки
+const NUMS = ["y","t","m","d","pd","tc","ch","dl","ed","ot","bs","rl","pc","pdy","pb","mt","md","pt","rh","gp"];
+const SAFE = {u: /[^A-Za-z0-9_]/g, rc: /[^A-Za-z0-9]/g, h: /[^0-9]/g, w: /[^0-9]/g, dm: /[^0-9a-f]/g};
+const ESC = {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"};
+function clean(o) {
+  if (!o || typeof o !== "object") return null;
+  const r = {};
+  NUMS.forEach(k => { if (o[k] != null) { const v = Number(o[k]); r[k] = isFinite(v) ? v : 0; } });
+  ["lab", "n", "u", "td", "sf", "rt", "ln", "rc", "h", "w", "dm"].forEach(k => {
+    if (o[k] == null) return;
+    let v = String(o[k]).slice(0, 80);
+    if (SAFE[k]) v = v.replace(SAFE[k], "");
+    r[k] = v.replace(/[&<>"']/g, c => ESC[c]);
+  });
+  return r;
+}
 function load() {
   const q = Q.get("d");
   if (!q) return Q.get("demo") ? DEMO : null;
-  try { return JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, "+").replace(/_/g, "/"))))); } catch (e) { return null; }
+  try { return clean(JSON.parse(decodeURIComponent(escape(atob(q.replace(/-/g, "+").replace(/_/g, "/")))))); } catch (e) { return null; }
 }
 const D = load();
 const MASCOT = (k, c = "#C6FF2E", s = 120) => {
